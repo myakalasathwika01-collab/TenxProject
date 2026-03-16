@@ -1,0 +1,219 @@
+﻿@model TenxProject.Models.PurchaseOrder
+
+@{
+    ViewBag.Title = "Create Purchase Order";
+    var supplierList = ViewBag.SupplierList as SelectList;
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <div class="card">
+        <div class="card-header">
+            <h4 style="color:pink;">Purchase Order</h4>
+        </div>
+
+        <div class="card-body">
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewBag.Error
+                </div>
+            }
+
+            @using (Html.BeginForm())
+            {
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label>Supplier</label>
+                        @Html.DropDownListFor(x => x.SupplierId,
+(ViewBag.SupplierList as SelectList),
+"Select Supplier",
+new { @class = "form-select" })
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Purchase Date</label>
+                        @Html.TextBoxFor(x => x.PurchaseDate,
+                        new { @type = "date", @class = "form-control" })
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Address</label>
+                        @Html.TextAreaFor(x => x.Address, new { @class = "form-control" })
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Contact Person</label>
+                        @Html.TextBoxFor(x => x.ContactPerson, new { @class = "form-control" })
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between mb-3">
+                </div>
+
+                <!-- PARTIAL VIEW HERE -->
+                @Html.Partial("_PurchaseItemPartial")
+
+                <hr />
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <label>Total Amount</label>
+                        @Html.TextBoxFor(x => x.TotalAmount, new { @class = "form-control total", @readonly = "readonly" })
+
+                        <label class="mt-2">Discount</label>
+                        @Html.TextBoxFor(x => x.Discount, new { @class = "form-control discount" })
+
+                        <label class="mt-2">Remarks</label>
+                        @Html.TextBoxFor(x => x.Remarks, new { @class = "form-control" })
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label>Total Tax</label>
+                        @Html.TextBoxFor(x => x.TotalTax, new { @class = "form-control tax" })
+
+                        <label class="mt-2">Net Amount</label>
+                        @Html.TextBoxFor(x => x.NetAmount, new { @class = "form-control net", @readonly = "readonly" })
+
+                        <label class="mt-2">Payment Mode</label>
+                        @Html.DropDownListFor(x => x.PaymentMode,
+                        new SelectList(new[] { "Cash", "UPI", "Card", "Bank Transfer" }),
+                        "Select Payment Mode",
+                        new { @class = "form-select" })
+                        <label class="mt-2">Paid Amount</label>
+                        @Html.TextBoxFor(x => x.PaidAmount, new { @class = "form-control paid" })
+
+                        <label class="mt-2">Due Amount</label>
+                        @Html.TextBoxFor(x => x.DueAmount, new { @class = "form-control due", @readonly = "readonly" })
+
+                    </div>
+
+                </div>
+
+                <br />
+
+                <button type="submit" class="btn btn-success w-100">
+                    Save Purchase Order
+                </button>
+
+            }
+
+        </div>
+    </div>
+
+</div>
+<script>
+
+    $(document).ready(function () {
+
+        // ROW AMOUNT CALCULATION
+        $(document).on("keyup change", ".qty, .price", function () {
+
+            var row = $(this).closest("tr");
+
+            var qty = parseFloat(row.find(".qty").val()) || 0;
+            var price = parseFloat(row.find(".price").val()) || 0;
+
+            var amount = qty * price;
+
+            row.find(".amount").val(amount.toFixed(2));
+
+            calculateTotal();
+
+        });
+
+
+        // TOTAL CALCULATION
+        function calculateTotal() {
+
+            var total = 0;
+
+            $(".amount").each(function () {
+                total += parseFloat($(this).val()) || 0;
+            });
+
+            $("#TotalAmount").val(total.toFixed(2));
+
+            calculateNetAmount();
+        }
+
+
+        // NET AMOUNT CALCULATION
+        $(".discount, .tax").on("keyup change", function () {
+
+            calculateNetAmount();
+
+        });
+
+
+        function calculateNetAmount() {
+
+            var total = parseFloat($("#TotalAmount").val()) || 0;
+            var discount = parseFloat($(".discount").val()) || 0;
+            var tax = parseFloat($(".tax").val()) || 0;
+
+            var net = total + tax - discount;
+
+            $(".net").val(net.toFixed(2));
+
+            calculateDue();
+
+        }
+        // TAX OR DISCOUNT %
+        $(".discount, .tax").on("keyup change", function () {
+
+            calculateNet();
+
+        });
+
+
+        function calculateNet() {
+
+            var total = parseFloat($("#TotalAmount").val()) || 0;
+
+            var discountPercent = parseFloat($(".discount").val()) || 0;
+            var tax = parseFloat($(".tax").val()) || 0;
+
+            var discountAmount = (total * discountPercent) / 100;
+
+            var net = total + tax - discountAmount;
+
+            $(".net").val(net.toFixed(2));
+
+            calculateDue();
+
+        }
+
+
+        // DUE AMOUNT CALCULATION
+        $(".paid").on("keyup change", function () {
+
+            calculateDue();
+
+        });
+        
+
+        function calculateDue() {
+
+            var net = parseFloat($(".net").val()) || 0;
+            var paid = parseFloat($(".paid").val()) || 0;
+
+            var due = net - paid;
+
+            $(".due").val(due.toFixed(2));
+
+        }
+
+    });
+
+</script>

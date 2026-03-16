@@ -1,0 +1,92 @@
+﻿<table class="table table-bordered" id="itemTable">
+    <thead class="table-dark text-white">
+        <tr>
+            <th>Item Name</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Amount</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>
+                <select name="PurchaseOrderDetails[0].ItemId" class="form-select">
+                    <option>Select Item</option>
+                </select>
+            </td>
+
+            <td>
+                <input type="number" name="PurchaseOrderDetails[0].Qty" class="form-control qty">
+            </td>
+
+            <td>
+                <input type="number" name="PurchaseOrderDetails[0].UnitPrice" class="form-control price">
+            </td>
+
+            <td>
+                <input type="text" name="PurchaseOrderDetails[0].Amount" class="form-control amount" readonly>
+            </td>
+
+            <td>
+                <button type="button" class="btn btn-danger removeRow">Delete</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<button type="button" class="btn btn-danger mt-2" id="addRowBtn">
+    Add Row
+</button>
+<script>
+
+    var rowIndex = 1;
+
+    $(document).on("click", "#addRowBtn", function () {
+
+        var options = $("#itemTable tbody tr:first select").html();
+
+        var newRow = `<tr>
+
+        <td>
+            <select name="PurchaseOrderDetails[`+ rowIndex + `].ItemId" class="form-select">
+                `+ options + `
+            </select>
+        </td>
+
+        <td>
+            <input type="number" name="PurchaseOrderDetails[`+ rowIndex + `].Qty" class="form-control qty">
+        </td>
+
+        <td>
+            <input type="number" name="PurchaseOrderDetails[`+ rowIndex + `].UnitPrice" class="form-control price">
+        </td>
+
+        <td>
+            <input type="text" name="PurchaseOrderDetails[`+ rowIndex + `].Amount" class="form-control amount" readonly>
+        </td>
+
+        <td>
+            <button type="button" class="btn btn-danger removeRow">Delete</button>
+        </td>
+
+    </tr>`;
+
+        $("#itemTable tbody").append(newRow);
+
+        rowIndex++;
+
+    });
+
+
+    // Remove Row
+    $(document).on("click", ".removeRow", function () {
+
+        if ($("#itemTable tbody tr").length > 1) {
+            $(this).closest("tr").remove();
+        }
+
+    });
+
+</script>

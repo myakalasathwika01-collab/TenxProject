@@ -1,0 +1,149 @@
+﻿
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h5 class="text-white">Items</h5>
+
+    <button type="button" class="btn btn-danger" onclick="addRow()">
+        <i class="bx bx-plus"></i> Add Row
+    </button>
+
+</div>
+<table class="table table-bordered table-hover" id="itemTable">
+    <thead class="table-dark text-white">
+        <tr>
+            <th>Item Name*</th>
+            <th style="width:15%">Qty</th>
+            <th style="width:15%">Uom</th>
+
+            <th style="width:20%">Unit Price*</th>
+            <th style="width:20%">Amount</th>
+            <th style="width:10%">Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        <tr>
+
+            <td>
+                @Html.DropDownList(
+"PurchaseOrderDetails[0].ItemId",
+(ViewBag.ItemList as SelectList),
+"Select Item",
+new { @class = "form-select item-select" })
+            </td>
+
+            <td>
+                <input type="number" name="PurchaseOrderDetails[0].Qty" class="form-control qty" />
+            </td>
+            <td>
+                <input type="text" name="PurchaseOrderDetails[0].Uom" class="form-control uom" />         
+            </td>
+
+            <td>
+                <input type="number" name="PurchaseOrderDetails[0].UnitPrice" class="form-control price" />
+            </td>
+
+            <td>
+                <input type="number" name="PurchaseOrderDetails[0].Amount" class="form-control amount" readonly />
+            </td>
+
+            <td>
+                <button type="button" class="btn btn-danger removeRow">Delete</button>
+            </td>
+
+        </tr>
+
+    </tbody>
+
+</table>
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    var rowIndex = 1;
+
+    function addRow() {
+
+        var options = $("#itemTable tbody tr:first select").html();
+
+        var row = `<tr>
+
+<td>
+<select name="PurchaseOrderDetails[`+ rowIndex + `].ItemId" class="form-select item-select">
+`+ options + `
+</select>
+</td>
+
+<td>
+<input type="number" name="PurchaseOrderDetails[`+ rowIndex + `].Qty" class="form-control qty"/>
+</td>
+<td>
+<input type="text" name="PurchaseOrderDetails[`+ rowIndex + `].Uom" class="form-control uom"/>
+</td>
+
+<td>
+<input type="number" name="PurchaseOrderDetails[`+ rowIndex + `].UnitPrice" class="form-control price"/>
+</td>
+
+<td>
+<input type="number" name="PurchaseOrderDetails[`+ rowIndex + `].Amount" class="form-control amount" readonly/>
+</td>
+
+<td>
+<button type="button" class="btn btn-danger removeRow">Delete</button>
+</td>
+
+</tr>`;
+
+        $("#itemTable tbody").append(row);
+
+        rowIndex++;
+
+    }
+
+
+    $(document).on("click", ".removeRow", function () {
+
+        if ($("#itemTable tbody tr").length > 1) {
+            $(this).closest("tr").remove();
+            calculateTotal();
+        }
+
+    });
+
+
+    $(document).on("keyup change", ".qty,.price", function () {
+
+        var row = $(this).closest("tr");
+
+        var qty = parseFloat(row.find(".qty").val()) || 0;
+        var price = parseFloat(row.find(".price").val()) || 0;
+
+        var amount = qty * price;
+
+        row.find(".amount").val(amount.toFixed(2));
+
+        calculateTotal();
+
+    });
+
+
+    function calculateTotal() {
+
+        var total = 0;
+
+        $(".amount").each(function () {
+
+            total += parseFloat($(this).val()) || 0;
+
+        });
+
+        $("#TotalAmount").val(total.toFixed(2));
+
+    }
+
+</script>
